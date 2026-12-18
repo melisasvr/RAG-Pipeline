@@ -1,0 +1,14 @@
+# Regression gate. `python -m evals.run` exits 1 if any rule is violated.
+# `min`: score must be >= value.  `max`: score must be <= value.
+min:
+  faithfulness: 0.70
+  answer_relevancy: 0.60
+  context_precision: 0.60
+  context_recall: 0.60
+  hit_rate_at_k: 0.90
+  mrr: 0.70
+  recall_at_k: 0.85
+  abstention_accuracy: 0.75
+max:
+  false_abstain_rate: 0.15
+  latency_p95_s: 30

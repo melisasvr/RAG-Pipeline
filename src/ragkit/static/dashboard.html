@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ragkit dashboard</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--text:#161a21;--muted:#667085;--line:#e5e8ee;--accent:#4f6bed;--accent2:#9aa9f5;
+--ok:#12a150;--warn:#d98a00;--bad:#d92d20;--track:#eceff4;--chip:#eef1ff}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1015;--card:#161a21;--text:#e8ebf0;--muted:#97a0af;--line:#252b35;
+--accent:#7b93ff;--accent2:#44508f;--ok:#32d583;--warn:#fdb022;--bad:#f97066;--track:#222834;--chip:#1e2540}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5}
+h1{font-size:18px;margin:0;display:flex;align-items:center;gap:10px}
+h2{font-size:13px;margin:0 0 12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+main{max-width:1280px;margin:0 auto;padding:20px 24px 48px;display:grid;gap:16px;grid-template-columns:repeat(12,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.s12{grid-column:span 12}.s8{grid-column:span 8}.s7{grid-column:span 7}.s6{grid-column:span 6}.s5{grid-column:span 5}.s4{grid-column:span 4}.s3{grid-column:span 3}
+@media (max-width:980px){.s8,.s7,.s6,.s5,.s4{grid-column:span 12}.s3{grid-column:span 6}}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;background:var(--chip);color:var(--text)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.ok .dot{background:var(--ok)}.warn .dot{background:var(--warn)}.bad .dot{background:var(--bad)}
+.kpi .v{font-size:26px;font-weight:650;letter-spacing:-.02em}.kpi .l{color:var(--muted);font-size:12px}.kpi .sub{color:var(--muted);font-size:12px;margin-top:2px}
+.tone-ok .v{color:var(--ok)}.tone-warn .v{color:var(--warn)}.tone-bad .v{color:var(--bad)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px}td.q{max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{padding:2px 8px;border-radius:6px;font-size:11px;font-weight:600}
+.tag.ans{background:rgba(79,107,237,.14);color:var(--accent)}.tag.abs{background:rgba(217,138,0,.16);color:var(--warn)}
+.tag.pass{background:rgba(18,161,80,.15);color:var(--ok)}.tag.fail{background:rgba(217,45,32,.15);color:var(--bad)}
+.bar{height:8px;border-radius:6px;background:var(--track);position:relative;overflow:visible}
+.bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--accent)}
+.bar>b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--text);opacity:.55}
+.row{display:grid;grid-template-columns:150px 1fr 120px;gap:10px;align-items:center;margin:9px 0}
+.row .n{color:var(--muted)}.row .val{text-align:right;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--muted);font-size:10px}
+input[type=text]{flex:1;min-width:200px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
+button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}button:disabled{opacity:.5;cursor:default}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chips button{padding:4px 10px;font-size:12px;border-radius:999px;background:var(--chip);border-color:transparent}
+.answer{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;min-height:56px;margin-top:12px}
+.src{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:8px;font-size:12px}.src b{font-size:12px}.src span{color:var(--muted)}
+.alert{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.alert:last-child{border:0}
+.banner{grid-column:span 12;background:rgba(217,138,0,.12);border:1px solid var(--warn);color:var(--text);border-radius:10px;padding:10px 14px}
+.muted{color:var(--muted)}.right{margin-left:auto}label.sw{display:inline-flex;gap:6px;align-items:center;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>ragkit <span class="pill" id="status"><span class="dot"></span><span>connecting</span></span></h1>
+  <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <span class="muted" id="models"></span>
+    <label class="sw"><input type="checkbox" id="auto" checked> auto refresh (5s)</label>
+    <button id="refresh">Refresh</button>
+  </div>
+</header>
+<main id="main">
+  <div class="banner" id="banner" hidden></div>
+
+  <section class="card kpi s3" id="k0"></section><section class="card kpi s3" id="k1"></section>
+  <section class="card kpi s3" id="k2"></section><section class="card kpi s3" id="k3"></section>
+  <section class="card kpi s3" id="k4"></section><section class="card kpi s3" id="k5"></section>
+  <section class="card kpi s3" id="k6"></section><section class="card kpi s3" id="k7"></section>
+
+  <section class="card s8"><h2>Latency of recent queries</h2><div id="latency"></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>answered</span><span><i style="background:var(--warn)"></i>abstained</span><span><i style="background:var(--bad)"></i>8 s alert line</span></div></section>
+  <section class="card s4"><h2>Outcomes</h2><div id="donut"></div></section>
+
+  <section class="card s5"><h2>Where the time goes (since start)</h2><div id="stages"></div></section>
+  <section class="card s4"><h2>Sampled faithfulness</h2><div id="faith"></div></section>
+  <section class="card s3"><h2>Feedback &amp; tokens</h2><div id="fb"></div></section>
+
+  <section class="card s7"><h2>Ask the pipeline</h2>
+    <form id="askform" style="display:flex;gap:8px;flex-wrap:wrap">
+      <input type="text" id="q" placeholder="Ask something about your documents..." autocomplete="off">
+      <button class="primary" id="go" type="submit">Ask</button>
+    </form>
+    <div style="display:flex;gap:16px;margin-top:8px">
+      <label class="sw"><input type="checkbox" id="rr" checked> rerank</label>
+      <label class="sw"><input type="checkbox" id="rw"> rewrite query</label>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="answer" id="answer"><span class="muted">The streamed answer appears here.</span></div>
+    <div class="muted" id="meta" style="margin-top:6px"></div>
+    <div id="fbbtns" style="margin-top:8px"></div>
+    <div id="sources"></div>
+  </section>
+  <section class="card s5"><h2>Alerts (since server start)</h2><div id="alerts"></div></section>
+
+  <section class="card s12"><h2>Latest offline eval <span class="muted" id="evalname"></span></h2><div id="evals"></div></section>
+
+  <section class="card s5"><h2>Indexed documents</h2><div id="docs"></div></section>
+  <section class="card s7"><h2>Recent queries</h2><div id="recent" style="overflow:auto"></div></section>
+</main>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nf = n => (n ?? 0).toLocaleString();
+const sec = x => x == null ? "n/a" : x < 1 ? Math.round(x * 1000) + " ms" : x.toFixed(2) + " s";
+const pc = x => x == null || isNaN(x) ? "n/a" : (x * 100).toFixed(0) + "%";
+const RATIO = ["faithfulness","answer_relevancy","context_precision","context_recall","hit_rate_at_k","mrr","recall_at_k","abstention_accuracy","false_abstain_rate"];
+
+// ---------- demo data (shown when the API is not reachable) ----------
+function demoData() {
+  const recent = Array.from({length: 30}, (_, i) => {
+    const abs = i % 7 === 3, lat = abs ? 0.2 + (i % 3) * 0.05 : 0.9 + ((i * 37) % 17) / 10;
+    return {request_id: "demo" + i, question: ["How much does the Personal plan cost?", "Which TLS version is used?", "What is the API rate limit?", "Who is the CEO?"][i % 4],
+      answer: "", abstained: abs, latency_s: lat, created_at: new Date(Date.now() - i * 90000).toISOString(), rating: i % 5 === 0 ? "up" : i % 11 === 0 ? "down" : null};
+  });
+  return {config: {generation_model: "openai/gpt-oss-20b", judge_model: "openai/gpt-oss-120b", rerank_model: "ms-marco-MiniLM-L-6-v2", use_reranker: true, chunk_size: 800, chunk_overlap: 120, final_k: 5, sample_rate: .1},
+    index: {chunks: 6, documents: [{source: "pricing.md", version: 1, chunk_count: 2, updated_at: new Date().toISOString()}, {source: "security.md", version: 2, chunk_count: 2, updated_at: new Date().toISOString()}, {source: "support.md", version: 1, chunk_count: 2, updated_at: new Date().toISOString()}]},
+    queries: {total: 142, abstained: 18, avg_latency_s: 1.3, recent},
+    feedback: {counts: {up: 21, down: 4}, recent: []},
+    online_eval: {count: 14, mean: .87, recent: [.9,.85,1,.8,.92,.78,.88,.95,.83,.9,.86,.91,.8,.87]},
+    runtime: {outcomes: {answered: 124, abstained: 18, error: 1, cancelled: 0},
+      latency: {e2e: {count: 143, p50: 1.1, p95: 2.9}, retrieval: {p50: .04, p95: .09}, rerank: {p50: .17, p95: .3}, generation: {p50: .85, p95: 2.4}},
+      tokens: {prompt: 98000, completion: 11000}, rate_limit_hits: 2, cache: {hit: 31, miss: 96}, guardrails: {insufficient_context: 15, prompt_injection: 2, model_declined: 1}, rolling_faithfulness: .87},
+    eval: {runs: [{name: "baseline", passed: true, mode: "full"}, {name: "no-rerank", passed: false, mode: "full"}],
+      latest: {name: "baseline", timestamp: new Date().toISOString(), passed: true, config: {mode: "full", chunk_size: 800, use_reranker: true},
+        metrics: {faithfulness: .88, answer_relevancy: .81, context_precision: .74, context_recall: .86, hit_rate_at_k: 1, mrr: .93, recall_at_k: .97, abstention_accuracy: 1, false_abstain_rate: .03, latency_p50_s: 1.2, latency_p95_s: 3.1},
+        gate: [["faithfulness","min",.7],["answer_relevancy","min",.6],["context_precision","min",.6],["context_recall","min",.6],["hit_rate_at_k","min",.9],["mrr","min",.7],["recall_at_k","min",.85],["abstention_accuracy","min",.75],["false_abstain_rate","max",.15]].map(([metric, rule, threshold]) => ({metric, rule, threshold, passed: true}))}}};
+}
+
+// ---------- state ----------
+let data = null, demo = false, timer = null, lastId = null;
+
+async function load() {
+  try {
+    const r = await fetch("/stats", {cache: "no-store"});
+    if (!r.ok) throw new Error(r.status);
+    data = await r.json(); demo = false;
+  } catch (e) { data = demoData(); demo = true; }
+  render(data);
+}
+
+// ---------- rendering ----------
+function render(d) {
+  const b = $("#banner");
+  b.hidden = !demo;
+  if (demo) b.innerHTML = "<b>Demo data.</b> The API is not reachable from this page. Start it with <code>uvicorn ragkit.api:app --port 8000</code> and open <code>http://localhost:8000/dashboard</code> to see live numbers.";
+  const st = $("#status"); st.className = "pill " + (demo ? "warn" : "ok");
+  st.lastElementChild.textContent = demo ? "demo" : "live";
+  $("#models").textContent = `${d.config.generation_model}  |  judge ${d.config.judge_model}`;
+  kpis(d); latency(d.queries.recent); donut(d); stages(d.runtime.latency); faith(d.online_eval);
+  feedback(d); alerts(d); evals(d.eval); docs(d.index); recent(d.queries.recent);
+}
+
+function kpis(d) {
+  const q = d.queries, r = d.runtime, fb = d.feedback.counts, up = fb.up || 0, down = fb.down || 0;
+  const answered = q.total - q.abstained, tok = r.tokens.prompt + r.tokens.completion;
+  const cacheTot = r.cache.hit + r.cache.miss, p95 = r.latency.e2e.p95;
+  const faith = d.online_eval.mean ?? r.rolling_faithfulness;
+  const tone = (v, good, bad, hi = true) => v == null ? "" : (hi ? (v >= good ? "tone-ok" : v < bad ? "tone-bad" : "tone-warn") : (v <= good ? "tone-ok" : v > bad ? "tone-bad" : "tone-warn"));
+  const cards = [
+    ["Queries", nf(q.total), `${nf(r.outcomes.answered + r.outcomes.abstained + r.outcomes.error)} this session`, ""],
+    ["Answer rate", q.total ? pc(answered / q.total) : "n/a", `${nf(q.abstained)} abstained`, q.total ? tone(answered / q.total, .7, .5) : ""],
+    ["p95 latency", sec(p95 ?? q.avg_latency_s), `p50 ${sec(r.latency.e2e.p50)}`, p95 == null ? "" : tone(p95, 5, 8, false)],
+    ["Tokens", nf(tok), q.total ? `${nf(Math.round(tok / Math.max(1, r.latency.e2e.count)))} per query` : "", ""],
+    ["Cache hit rate", cacheTot ? pc(r.cache.hit / cacheTot) : "n/a", `${nf(r.cache.hit)} hits / ${nf(r.cache.miss)} misses`, ""],
+    ["Groq rate limits", nf(r.rate_limit_hits), "429 responses", r.rate_limit_hits > 10 ? "tone-bad" : r.rate_limit_hits > 0 ? "tone-warn" : "tone-ok"],
+    ["Faithfulness", faith == null ? "n/a" : faith.toFixed(2), `${d.online_eval.count} sampled (${pc(d.config.sample_rate)} of traffic)`, faith == null ? "" : tone(faith, .8, .7)],
+    ["Satisfaction", up + down ? pc(up / (up + down)) : "n/a", `${up} up / ${down} down`, up + down ? tone(up / (up + down), .8, .6) : ""],
+  ];
+  cards.forEach(([l, v, s, t], i) => { const el = $("#k" + i); el.className = "card kpi s3 " + t; el.innerHTML = `<div class="l">${esc(l)}</div><div class="v">${esc(v)}</div><div class="sub">${esc(s)}</div>`; });
+}
+
+function latency(rows) {
+  if (!rows.length) { $("#latency").innerHTML = '<span class="muted">No queries yet. Ask one below.</span>'; return; }
+  const d = rows.slice().reverse(), W = 640, H = 190, px = 30, py = 22;
+  const max = Math.max(8, ...d.map(r => r.latency_s)) * 1.1, bw = (W - px - 8) / d.length;
+  const y = v => H - py - (v / max) * (H - py * 2);
+  const bars = d.map((r, i) => `<rect x="${px + i * bw + 1}" y="${y(r.latency_s)}" width="${Math.max(bw - 2, 2)}" height="${H - py - y(r.latency_s)}" rx="2" fill="${r.abstained ? "var(--warn)" : "var(--accent)"}"><title>${esc(r.question)} - ${sec(r.latency_s)}</title></rect>`).join("");
+  const ticks = [0, 2, 4, 6, 8].filter(t => t < max).map(t => `<line x1="${px}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${px - 6}" y="${y(t) + 3}" text-anchor="end">${t}s</text>`).join("");
+  $("#latency").innerHTML = `<svg viewBox="0 0 ${W} ${H}">${ticks}${bars}<line x1="${px}" x2="${W}" y1="${y(8)}" y2="${y(8)}" stroke="var(--bad)" stroke-dasharray="4 3"/></svg>`;
+}
+
+function donut(d) {
+  const q = d.queries, err = d.runtime.outcomes.error;
+  const parts = [["Answered", Math.max(q.total - q.abstained, 0), "var(--accent)"], ["Abstained", q.abstained, "var(--warn)"], ["Error", err, "var(--bad)"]];
+  const tot = parts.reduce((a, p) => a + p[1], 0);
+  if (!tot) { $("#donut").innerHTML = '<span class="muted">No data yet.</span>'; return; }
+  let off = 0; const R = 52, C = 2 * Math.PI * R;
+  const arcs = parts.filter(p => p[1] > 0).map(p => { const len = (p[1] / tot) * C; const s = `<circle r="${R}" cx="70" cy="70" fill="none" stroke="${p[2]}" stroke-width="18" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"/>`; off += len; return s; }).join("");
+  $("#donut").innerHTML = `<svg viewBox="0 0 140 140" style="max-width:190px;margin:auto">${arcs}<text x="70" y="68" text-anchor="middle" style="font-size:20px;fill:var(--text);font-weight:650">${nf(tot)}</text><text x="70" y="84" text-anchor="middle">queries</text></svg>
+  <div class="legend" style="justify-content:center">${parts.map(p => `<span><i style="background:${p[2]}"></i>${p[0]} ${nf(p[1])}</span>`).join("")}</div>`;
+}
+
+function stages(l) {
+  const rows = [["Retrieval", l.retrieval], ["Rerank", l.rerank], ["Generation", l.generation], ["End to end", l.e2e]];
+  const max = Math.max(0.001, ...rows.map(r => r[1].p95 || 0));
+  $("#stages").innerHTML = rows.map(([n, v]) => `<div class="row"><span class="n">${n}</span>
+    <div class="bar"><i style="width:${((v.p95 || 0) / max) * 100}%;background:var(--accent2)"></i><i style="width:${((v.p50 || 0) / max) * 100}%"></i></div>
+    <span class="val">${sec(v.p50)} / ${sec(v.p95)}</span></div>`).join("") + '<div class="legend"><span>p50 / p95 (light bar is p95)</span></div>';
+}
+
+function faith(o) {
+  if (!o.recent.length) { $("#faith").innerHTML = '<span class="muted">No samples yet. Judged answers appear here (set ONLINE_EVAL_SAMPLE_RATE=1 to see them quickly).</span>'; return; }
+  const W = 300, H = 130, p = 22, n = o.recent.length, x = i => p + (n === 1 ? 0.5 : i / (n - 1)) * (W - p * 1.5), y = v => H - p - v * (H - p * 2);
+  const pts = o.recent.map((v, i) => `${x(i)},${y(v)}`).join(" ");
+  $("#faith").innerHTML = `<svg viewBox="0 0 ${W} ${H}"><line x1="${p}" x2="${W}" y1="${y(.7)}" y2="${y(.7)}" stroke="var(--bad)" stroke-dasharray="4 3"/>
+    <text x="${p - 4}" y="${y(1) + 3}" text-anchor="end">1.0</text><text x="${p - 4}" y="${y(0) + 3}" text-anchor="end">0</text><text x="${p - 4}" y="${y(.7) + 3}" text-anchor="end">.7</text>
+    <polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2"/>${o.recent.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="${v < .7 ? "var(--bad)" : "var(--accent)"}"/>`).join("")}</svg>
+    <div class="muted">mean ${o.mean.toFixed(2)} over the last ${n}</div>`;
+}
+
+function feedback(d) {
+  const c = d.feedback.counts, up = c.up || 0, down = c.down || 0, t = up + down, tok = d.runtime.tokens, tt = tok.prompt + tok.completion;
+  $("#fb").innerHTML = `<div class="muted">Thumbs</div><div class="bar" style="margin:6px 0 4px"><i style="width:${t ? (up / t) * 100 : 0}%;background:var(--ok)"></i></div>
+    <div style="display:flex;justify-content:space-between"><span>👍 ${up}</span><span>👎 ${down}</span></div>
+    <div class="muted" style="margin-top:14px">Tokens</div><div class="bar" style="margin:6px 0 4px"><i style="width:${tt ? (tok.prompt / tt) * 100 : 0}%"></i></div>
+    <div style="display:flex;justify-content:space-between"><span>prompt ${nf(tok.prompt)}</span><span>completion ${nf(tok.completion)}</span></div>`;
+}
+
+function alerts(d) {
+  const r = d.runtime, o = r.outcomes, total = o.answered + o.abstained + o.error, fb = d.feedback.counts, ft = (fb.up || 0) + (fb.down || 0);
+  const faith = r.rolling_faithfulness ?? d.online_eval.mean;
+  const items = [
+    ["p95 latency above 8 s", r.latency.e2e.p95 != null && r.latency.e2e.p95 > 8, sec(r.latency.e2e.p95)],
+    ["Error rate above 5%", total > 0 && o.error / total > .05, total ? pc(o.error / total) : "n/a"],
+    ["Faithfulness below 0.70", faith != null && faith < .7, faith == null ? "no samples" : faith.toFixed(2)],
+    ["More than 10 Groq 429s", r.rate_limit_hits > 10, nf(r.rate_limit_hits)],
+    ["Abstain rate above 40%", total >= 5 && o.abstained / total > .4, total ? pc(o.abstained / total) : "n/a"],
+    ["Thumbs down above 30%", ft >= 3 && (fb.down || 0) / ft > .3, ft ? pc((fb.down || 0) / ft) : "n/a"],
+  ];
+  $("#alerts").innerHTML = items.map(([n, on, v]) => `<div class="alert"><span>${esc(n)}</span><span><span class="muted">${esc(v)}</span> <span class="tag ${on ? "fail" : "pass"}">${on ? "FIRING" : "OK"}</span></span></div>`).join("")
+    + '<div class="muted" style="margin-top:8px">Thresholds match monitoring/prometheus_rules.yml, but windows here are "since start".</div>';
+}
+
+function evals(e) {
+  const L = e.latest;
+  if (!L) { $("#evals").innerHTML = '<span class="muted">No eval reports yet. Run <code>python -m evals.run --name baseline</code>.</span>'; $("#evalname").textContent = ""; return; }
+  $("#evalname").textContent = `${L.name} | ${L.config.mode} | ${L.timestamp.slice(0, 16).replace("T", " ")}`;
+  const gate = Object.fromEntries((L.gate || []).map(g => [g.metric, g]));
+  const rows = Object.entries(L.metrics).filter(([, v]) => v != null).map(([k, v]) => {
+    const g = gate[k], ratio = RATIO.includes(k), pct = ratio ? Math.max(0, Math.min(1, v)) * 100 : 0;
+    const tag = g ? `<span class="tag ${g.passed ? "pass" : "fail"}">${g.passed ? "PASS" : "FAIL"}</span>` : "";
+    const marker = g && ratio ? `<b style="left:${g.threshold * 100}%" title="${g.rule} ${g.threshold}"></b>` : "";
+    return `<div class="row"><span class="n">${esc(k)}</span>${ratio ? `<div class="bar"><i style="width:${pct}%;background:${g && !g.passed ? "var(--bad)" : "var(--accent)"}"></i>${marker}</div>` : "<span></span>"}<span class="val">${ratio ? v.toFixed(3) : esc(v.toFixed ? v.toFixed(2) : v)} ${tag}</span></div>`;
+  }).join("");
+  const runs = e.runs.map(r => `<span class="pill ${r.passed ? "ok" : "bad"}"><span class="dot"></span>${esc(r.name)}</span>`).join(" ");
+  $("#evals").innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 32px">${rows}</div><div style="margin-top:10px" class="muted">Runs: ${runs} &nbsp; (black tick = threshold)</div>`;
+}
+
+function docs(ix) {
+  if (!ix.documents.length) { $("#docs").innerHTML = '<span class="muted">Nothing indexed. POST /ingest or run <code>ragkit ingest</code>.</span>'; return; }
+  $("#docs").innerHTML = `<table><tr><th>Source</th><th>Ver</th><th>Chunks</th><th>Updated</th></tr>${ix.documents.map(d => `<tr><td>${esc(d.source)}</td><td>v${d.version}</td><td>${d.chunk_count}</td><td class="muted">${esc((d.updated_at || "").slice(0, 16).replace("T", " "))}</td></tr>`).join("")}</table><div class="muted" style="margin-top:6px">${nf(ix.chunks)} chunks in the vector index</div>`;
+}
+
+function recent(rows) {
+  if (!rows.length) { $("#recent").innerHTML = '<span class="muted">No queries yet.</span>'; return; }
+  $("#recent").innerHTML = `<table><tr><th>When</th><th>Question</th><th>Result</th><th>Latency</th><th></th></tr>${rows.slice(0, 12).map(r => `<tr><td class="muted">${esc((r.created_at || "").slice(11, 19))}</td><td class="q" title="${esc(r.question)}">${esc(r.question)}</td><td><span class="tag ${r.abstained ? "abs" : "ans"}">${r.abstained ? "IDK" : "answer"}</span></td><td>${sec(r.latency_s)}</td><td>${r.rating === "up" ? "👍" : r.rating === "down" ? "👎" : ""}</td></tr>`).join("")}</table>`;
+}
+
+// ---------- ask panel ----------
+const SAMPLES = ["How much does the Personal plan cost per year?", "Which TLS version protects data in transit?", "What is the API rate limit?", "Who is the CEO of Nimbus?"];
+$("#chips").innerHTML = SAMPLES.map(s => `<button type="button">${esc(s)}</button>`).join("");
+$("#chips").addEventListener("click", e => { if (e.target.tagName === "BUTTON") { $("#q").value = e.target.textContent; $("#q").focus(); } });
+
+function showSources(src) {
+  $("#sources").innerHTML = src.map(s => `<div class="src"><b>[${s.index}] ${esc(s.source)}${s.page ? ", p." + s.page : ""}</b> <span>score ${Number(s.score).toFixed(3)}</span><div class="muted">${esc(s.snippet)}</div></div>`).join("");
+}
+
+function showFeedbackButtons(id) {
+  lastId = id;
+  if (demo) { $("#fbbtns").innerHTML = '<span class="muted">Feedback is disabled in demo mode.</span>'; return; }
+  $("#fbbtns").innerHTML = '<span class="muted">Was this helpful? </span><button data-r="up">👍</button> <button data-r="down">👎</button>';
+}
+$("#fbbtns").addEventListener("click", async e => {
+  const r = e.target.dataset && e.target.dataset.r; if (!r || !lastId) return;
+  const res = await fetch("/feedback", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({request_id: lastId, rating: r})});
+  $("#fbbtns").innerHTML = res.ok ? '<span class="muted">Thanks, feedback saved.</span>' : '<span class="muted">Could not save feedback.</span>';
+  load();
+});
+
+async function ask(question) {
+  const ans = $("#answer"); ans.textContent = ""; $("#sources").innerHTML = ""; $("#fbbtns").innerHTML = ""; $("#meta").textContent = "thinking...";
+  if (demo) {
+    const text = "The Personal plan costs $90 per year when billed annually [1]. (Demo answer: start the API for real ones.)";
+    showSources([{index: 1, source: "pricing.md", score: .998, snippet: "The Personal plan costs $9 per month, or $90 per year when billed annually."}]);
+    for (const w of text.split(" ")) { ans.textContent += w + " "; await new Promise(r => setTimeout(r, 40)); }
+    $("#meta").textContent = "demo mode"; showFeedbackButtons("demo"); return;
+  }
+  const res = await fetch("/query", {method: "POST", headers: {"content-type": "application/json"},
+    body: JSON.stringify({question, stream: true, use_reranker: $("#rr").checked, rewrite: $("#rw").checked})});
+  if (!res.ok) { ans.textContent = `Error ${res.status}: ${await res.text()}`; $("#meta").textContent = ""; return; }
+  const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "";
+  const handle = ev => {
+    if (ev.type === "sources") showSources(ev.sources);
+    else if (ev.type === "token") ans.textContent += ev.text;
+    else if (ev.type === "error") { ans.textContent = "Error: " + ev.detail; $("#meta").textContent = ""; }
+    else if (ev.type === "done") {
+      const r = ev.result, t = r.timings || {}, u = r.usage || {};
+      $("#meta").textContent = `${sec(t.total_s)} total | retrieval ${sec(t.retrieval_s)} | rerank ${sec(t.rerank_s)} | generation ${sec(t.generation_s)} | ${nf((u.prompt_tokens || 0) + (u.completion_tokens || 0))} tokens${r.cached ? " | cached" : ""}${r.abstained ? " | abstained: " + r.abstain_reason : ""}`;
+      showFeedbackButtons(r.request_id); load();
+    }
+  };
+  for (;;) {
+    const {done, value} = await reader.read(); if (done) break;
+    buf += dec.decode(value, {stream: true}); let i;
+    while ((i = buf.indexOf("\n\n")) >= 0) { const chunk = buf.slice(0, i); buf = buf.slice(i + 2); if (chunk.startsWith("data: ")) handle(JSON.parse(chunk.slice(6))); }
+  }
+}
+$("#askform").addEventListener("submit", async e => {
+  e.preventDefault(); const q = $("#q").value.trim(); if (!q) return;
+  $("#go").disabled = true;
+  try { await ask(q); } catch (err) { $("#answer").textContent = "Request failed: " + err; } finally { $("#go").disabled = false; }
+});
+
+// ---------- refresh ----------
+function schedule() { clearInterval(timer); if ($("#auto").checked) timer = setInterval(load, 5000); }
+$("#auto").addEventListener("change", schedule);
+$("#refresh").addEventListener("click", load);
+load().then(schedule);
+</script>
+</body>
+</html>
